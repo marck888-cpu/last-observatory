@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE LAST OBSERVATORY</title>
+<style>
+:root{--bg:#080a12;--panel:#111522;--line:#293149;--text:#e8e8ef;--muted:#9299ad;--violet:#a99be8;--cyan:#8ecbd0;--rose:#e5a9c7}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#20213a 0,#0b0d17 42%,#06070c 100%);color:var(--text);font-family:Georgia,serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;background-image:radial-gradient(1px 1px at 12% 18%,#fff 99%,transparent),radial-gradient(1px 1px at 76% 31%,#c7c4ff 99%,transparent),radial-gradient(1px 1px at 42% 72%,#fff 99%,transparent),radial-gradient(2px 2px at 88% 83%,#b8d9e8 99%,transparent),radial-gradient(1px 1px at 22% 91%,#fff 99%,transparent);background-size:270px 240px}
+main{width:min(900px,92vw);margin:auto;padding:38px 0 70px;position:relative}
+header{text-align:center;margin:10px 0 34px}
+.eyebrow{font:10px Arial,sans-serif;letter-spacing:.34em;color:var(--cyan);text-transform:uppercase}
+h1{font-size:clamp(32px,7vw,58px);font-weight:normal;letter-spacing:.12em;margin:16px 0 8px}
+.subtitle{color:var(--muted);font-style:italic;font-size:15px}
+.panel{background:linear-gradient(145deg,rgba(20,25,41,.94),rgba(10,13,23,.94));border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 70px #0008}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:24px 0}
+.node{background:#0c101c;border:1px solid #30364b;border-radius:10px;padding:14px 6px;text-align:center;cursor:pointer;color:var(--muted);transition:.25s;min-height:96px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.node .star{font-size:22px;display:block;margin-bottom:6px;color:#6e7190}
+.node .sname{font:10px Georgia,serif;color:inherit;margin-bottom:4px;line-height:1.2}
+.node small{font:8.5px Arial,sans-serif;letter-spacing:.1em;opacity:.85}
+.node.active,.node.done{border-color:var(--violet);color:var(--text);box-shadow:0 0 20px #a99be822}
+.node.active .star,.node.done .star{color:var(--cyan)}
+.node.special{border-color:var(--rose);color:#f7dcec;box-shadow:0 0 22px #e5a9c726}
+.node.special .star{color:var(--rose)}
+.node:disabled{cursor:not-allowed;opacity:.42}
+.progress{height:3px;background:#242a3c;border-radius:5px;overflow:hidden;margin:10px 0 24px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:.5s}
+.kicker{font:10px Arial,sans-serif;letter-spacing:.25em;color:var(--cyan);text-transform:uppercase}
+.kicker.rose{color:var(--rose)}
+h2{font-weight:normal;font-size:clamp(22px,4vw,30px);margin:12px 0}
+.story{color:#c5c7d4;line-height:1.85;font-size:16px;max-width:720px}
+.letter{color:#e6e3f2;line-height:1.9;font-size:16px;max-width:720px;margin-top:18px;padding:22px;border-left:2px solid var(--rose);background:rgba(16,18,32,.75);border-radius:0 10px 10px 0}
+.letter p{margin:0 0 16px}
+.letter p:last-child{margin-bottom:0}
+.riddle{border-left:1px solid var(--violet);padding:6px 0 6px 18px;margin:24px 0;color:#f0edf9;font-size:18px;line-height:1.75;font-style:italic}
+.riddle.rose{border-left-color:var(--rose)}
+input{width:100%;background:#080b14;border:1px solid #39415b;border-radius:8px;padding:14px;color:white;font:16px Arial,sans-serif;outline:none}
+input:focus{border-color:var(--cyan)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{background:#22263a;border:1px solid #444b67;color:var(--text);padding:11px 16px;border-radius:7px;cursor:pointer;font:12px Arial,sans-serif;letter-spacing:.08em}
+button.primary{background:#34304e;border-color:#8f83c5}
+button.rose{background:#472c3d;border-color:#c982a6;color:#fff0f7}
+button.danger{background:#2e1d26;border-color:#7a4b61;color:#e8c5d5}
+button:hover:not(:disabled){filter:brightness(1.2)}
+button:disabled{opacity:.6;cursor:default}
+.feedback{min-height:28px;color:var(--cyan);font:13px Arial,sans-serif;margin-top:14px}
+.fragment{display:none;margin-top:22px;padding:16px;border:1px dashed #51516d;border-radius:8px;color:#c8c4df;line-height:1.7;font-style:italic;background:#141626}
+.fragment.show{display:block;animation:fade .7s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+footer{text-align:center;color:#626a80;font:10px Arial,sans-serif;letter-spacing:.18em;margin-top:30px}
+@media(max-width:600px){.map{grid-template-columns:repeat(3,1fr)}.node{min-height:84px}.node small{font-size:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">archivo celeste · registro 001</div>
+<h1>THE LAST<br>OBSERVATORY</h1>
+<div class="subtitle">Hay señales que tardan años en llegar.</div>
+</header>
+<section class="panel">
+<div class="kicker">Mapa de señales</div>
+<p class="story">El observatorio lleva años recibiendo transmisiones incompletas. Cinco sectores permanecen sellados. Cada respuesta permitirá recuperar una señal; ninguna explica por sí sola de dónde viene.</p>
+<div class="map" id="map"></div>
+<div class="progress"><div id="bar"></div></div>
+<div id="game">
+<div class="kicker">Antes de comenzar</div>
+<h2>Una anomalía en el cielo</h2>
+<p class="story">No busques una historia todavía. Sigue las coordenadas, resuelve las señales y presta atención a lo que parece no tener relación. El archivo no siempre dice la verdad completa.</p>
+<button class="primary" onclick="openSector(0)">INICIAR EXPLORACIÓN</button>
+</div>
+</section>
+<footer>NO TODAS LAS ESTRELLAS ESTÁN LEJOS</footer>
+</main>
+<script>
+const sectors=[
+ {
+   starName:"Polaris Acoustic",
+   name:"Frecuencia espectral",
+   tag:"SEÑAL 01 · POLARIS ACOUSTIC",
+   story:"Una transmisión musical llega distorsionada desde una latitud donde el sol se oculta durante meses. En los espectrogramas solo quedan dos palabras cifradas: el reino del hielo eterno y sus habitantes más inquietos.",
+   riddle:"Nací bajo una corona de viento blanco, en el norte más silencioso de Sheffield. No soy solo frío: también soy la travesura que salta de rama en rama cuando las luces se apagan. ¿Qué nombre lleva esta banda?",
+   answer:["arctic monkeys","arcticmonkeys"],
+   hint:"Piensa en una banda británica cuyo nombre une el extremo más helado del norte con primates.",
+   fragment:"Registro recuperado: una frecuencia de guitarras distorsionadas. La señal parece familiar, aunque todavía no sabemos por qué."
+ },
+ {
+   starName:"Vega Crimson",
+   name:"Órbita de una caída",
+   tag:"SEÑAL 02 · VEGA CRIMSON",
+   story:"Entre los registros orbitales aparece la trayectoria de un cometa que alguna vez dominó la gravedad de Chicago, se quebró contra el suelo y aun así se negó a extinguirse.",
+   riddle:"Llevo espinas en el apellido pero florezco cuando el reloj se agota. Fui el más joven en tocar la cima de una liga de gigantes y aprendí a caminar de nuevo sobre madera quemada. ¿A qué estrella me refiero?",
+   answer:["rose","derrick rose"],
+   hint:"Su apellido es una flor roja; su primer nombre empieza por D y dejó huella en los Bulls.",
+   fragment:"Registro recuperado: una trayectoria imposible de ignorar. El archivo marca una palabra: volver."
+ },
+ {
+   starName:"Aquila 01",
+   name:"Voces de otros mundos",
+   tag:"SEÑAL 03 · AQUILA 01",
+   story:"Una frecuencia sintética atraviesa el ruido cósmico. No late con sangre humana, pero millones de pantallas reconocen su pulso y el color cian que deja atrás.",
+   riddle:"Nací de código y dos coletas color mar. Tengo el número 01 grabado en la piel y mi voz no envejece aunque el universo cambie de estación. Mi primer sonido abre el mañana. ¿Quién soy?",
+   answer:["miku","hatsune miku","hatsunemiku"],
+   hint:"En japonés, su nombre significa algo parecido al 'primer sonido del futuro'.",
+   fragment:"Registro recuperado: una voz sintética y un eco de mundos ficticios. Hay más de un universo guardado en esta señal."
+ },
+ {
+   starName:"Aldebarán Cálido",
+   name:"La anomalía doméstica",
+   tag:"SEÑAL 04 · ALDEBARÁN CÁLIDO",
+   story:"Por primera vez, la transmisión deja de parecer astronómica. Entre la estática se cuela el eco de una llamada cualquiera y el recuerdo de un plato que perdió su calor esperando al otro lado.",
+   riddle:"Soy oro espeso nacido del sur, hecho con pan remojado, nuez, paciencia y un toque de fuego amarillo. No soy de gala ni de restaurante lejano: aquella noche me comieron frío mientras dos voces cruzaban kilómetros. ¿Qué plato era?",
+   answer:["aji de gallina","ají de gallina","ajidegallina"],
+   hint:"Un clásico cremoso de la cocina peruana que lleva pollo deshilachado y un condimento picante en su nombre.",
+   fragment:"Registro recuperado: una llamada cualquiera puede convertirse en una coordenada. El archivo conserva el detalle, pero no explica por qué importa."
+ },
+ {
+   starName:"Aurora Borealis",
+   name:"Coordenadas futuras",
+   tag:"SEÑAL 05 · AURORA BOREALIS",
+   story:"La última señal no apunta al pasado ni al suelo bajo tus pies. Se dibuja como una mancha fría en la parte más alta del mapa, donde el invierno sabe a madera y a silencio.",
+   riddle:"Guardo dos idiomas bajo una misma bandera bicolor, bosques que parecen no terminar y una hoja que se vuelve roja cuando el año se cansa. Si miras al norte lo suficiente, ahí aparece mi nombre. ¿Qué lugar soy?",
+   answer:["canada","canadá"],
+   hint:"Su capital es Ottawa y su símbolo más conocido cae en otoño.",
+   fragment:"Registro recuperado: el destino sigue ahí, esperando. Las cinco señales principales ya están reunidas."
+ }
+];
+
+const specialSectors=[
+ {
+   starName:"Estrella #73",
+   name:"El dorsal oculto",
+   tag:"ESTRELLA ESPECIAL 01 · VERTICALS",
+   story:"Al aceptar abrir la órbita secreta, el archivo proyecta una cancha bajo cielo nocturno. No es cualquier uniforme: brilla en rosa y fucsia, desafiando la oscuridad del observatorio.",
+   riddle:"En la espalda de quien lleva el cabello ondulado y una inspiración que vino de Chicago, hay dos cifras que suman diez. El primero es un día de la semana hecho número; el segundo, la mitad de seis. ¿Qué número lleva en la camiseta?",
+   answer:["73","numero 73","el 73"],
+   hint:"Suma 7 y 3... y ponlos uno al lado del otro.",
+   fragment:"Primera llave especial aceptada: el dorsal 73 quedó grabado entre las estrellas de este archivo."
+ },
+ {
+   starName:"Sirius MX",
+   name:"El eco a la distancia",
+   tag:"ESTRELLA ESPECIAL 02 · MÉXICO",
+   story:"Queda una sola cerradura antes de abrir la carta. Esta señal cruza fronteras desde México hasta Lima, nacida en mensajes que comenzaron sin hacer ruido en abril.",
+   riddle:"No es un país ni una ciudad, sino la forma en que te llaman cuando te pones insoportable, sarcástico o haces renegar a alguien al otro lado de la pantalla. Empieza con 'T' y termina como una versión graciosa de un nombre muy tuyo. ¿Quién eres aquí?",
+   answer:["tontoliano"],
+   hint:"Es tu apodo favorito por estos rumbos: mezcla 'tonto' con tu nombre.",
+   fragment:"Segunda llave especial aceptada: transmitiendo la carta final..."
+ }
+];
+
+let solved=0, current=0, specialMode=false, specialSolved=0, advancing=false;
+const map=document.getElementById('map'), game=document.getElementById('game');
+
+function drawMap(){
+  map.innerHTML='';
+  sectors.forEach((s,i)=>{
+    let b=document.createElement('button');
+    let done = i < solved;
+    let active = i === solved && solved < sectors.length;
+    b.className='node '+(done?'done':active?'active':'');
+    b.disabled = i > solved;
+    b.innerHTML=`<span class="star">${done?'✦':'✧'}</span><span class="sname">${s.starName}</span><small>${String(i+1).padStart(2,'0')} · ${done?'LISTA':'BLOQUEADA'}</small>`;
+    b.onclick=()=>openSector(i);
+    map.appendChild(b);
+  });
+  let total = sectors.length + (specialMode ? specialSectors.length : 0);
+  let prog = solved + (specialMode ? specialSolved : 0);
+  document.getElementById('bar').style.width = (prog/total*100)+'%';
+}
+
+function openSector(i){
+  if(i>solved) return;
+  specialMode=false;
+  current=i;
+  advancing=false;
+  const s=sectors[i];
+  const already = i < solved;
+  game.innerHTML=`
+    <div class="kicker">${s.tag}</div>
+    <h2>${s.name}</h2>
+    <p class="story">${s.story}</p>
+    <div class="riddle">${s.riddle}</div>
+    <input id="answer" autocomplete="off" placeholder="Escribe tu respuesta..." aria-label="Tu respuesta" ${already?'disabled':''}>
+    <div class="actions">
+      <button class="primary" id="btnCheck" onclick="check()" ${already?'disabled':''}>${already?'SEÑAL RECUPERADA':'TRANSMITIR RESPUESTA'}</button>
+      <button onclick="hint()">SOLICITAR PISTA</button>
+    </div>
+    <div class="feedback" id="feedback">${already?'Esta estrella ya fue desbloqueada.':''}</div>
+    <div class="fragment ${already?'show':''}" id="fragment">${s.fragment}</div>
+    <div id="nextWrap"></div>
+  `;
+  const inp=document.getElementById('answer');
+  if(!already){
+    inp.focus();
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+  }
+}
+
+function openSpecialSector(i){
+  specialMode=true;
+  current=i;
+  advancing=false;
+  const s=specialSectors[i];
+  drawMap();
+  game.innerHTML=`
+    <div class="kicker rose">${s.tag}</div>
+    <h2>${s.starName} · ${s.name}</h2>
+    <p class="story">${s.story}</p>
+    <div class="riddle rose">${s.riddle}</div>
+    <input id="answer" autocomplete="off" placeholder="Escribe tu respuesta..." aria-label="Tu respuesta">
+    <div class="actions">
+      <button class="rose" id="btnCheck" onclick="checkSpecial()">DESCIFRAR ESTRELLA</button>
+      <button onclick="hintSpecial()">SOLICITAR PISTA</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="fragment" id="fragment">${s.fragment}</div>
+    <div id="nextWrap"></div>
+  `;
+  const inp=document.getElementById('answer');
+  inp.focus();
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkSpecial()});
+}
+
+function normalize(s){
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'').trim().replace(/\s+/g,' ');
+}
+
+function check(){
+  if(advancing) return;
+  let v=normalize(document.getElementById('answer').value);
+  let s=sectors[current];
+  if(s.answer.some(a=>normalize(a)===v)){
+    advancing=true;
+    document.getElementById('answer').disabled=true;
+    document.getElementById('btnCheck').disabled=true;
+    document.getElementById('feedback').textContent='Señal reconocida. La estrella ha sido desbloqueada.';
+    document.getElementById('fragment').classList.add('show');
+    if(current===solved){solved++;drawMap()}
+    setTimeout(()=>{
+      const wrap=document.getElementById('nextWrap');
+      if(!wrap) return;
+      let next=document.createElement('button');
+      next.className='primary';
+      next.style.marginTop='18px';
+      if(solved===sectors.length){
+        next.textContent='CONTINUAR';
+        next.onclick=askSpecialStar;
+      }else{
+        next.textContent='SEGUIR LA SIGUIENTE SEÑAL';
+        next.onclick=()=>openSector(solved);
+      }
+      wrap.appendChild(next);
+      advancing=false;
+    },350);
+  }else{
+    document.getElementById('feedback').textContent='La señal no coincide. Revisa las pistas y vuelve a intentarlo.';
+  }
+}
+
+function checkSpecial(){
+  if(advancing) return;
+  let v=normalize(document.getElementById('answer').value);
+  let s=specialSectors[current];
+  if(s.answer.some(a=>normalize(a)===v)){
+    advancing=true;
+    document.getElementById('answer').disabled=true;
+    document.getElementById('btnCheck').disabled=true;
+    document.getElementById('feedback').textContent='Llave aceptada.';
+    document.getElementById('fragment').classList.add('show');
+    if(current===specialSolved){specialSolved++;drawMap()}
+    setTimeout(()=>{
+      const wrap=document.getElementById('nextWrap');
+      if(!wrap) return;
+      let next=document.createElement('button');
+      next.className='rose';
+      next.style.marginTop='18px';
+      if(specialSolved===specialSectors.length){
+        next.textContent='ABRIR LA CARTA';
+        next.onclick=showLetter;
+      }else{
+        next.textContent='SIGUIENTE ESTRELLA ESPECIAL';
+        next.onclick=()=>openSpecialSector(specialSolved);
+      }
+      wrap.appendChild(next);
+      advancing=false;
+    },350);
+  }else{
+    document.getElementById('feedback').textContent='Esa no es la llave correcta. Intenta de nuevo o pide una pista.';
+  }
+}
+
+function hint(){document.getElementById('feedback').textContent=sectors[current].hint}
+function hintSpecial(){document.getElementById('feedback').textContent=specialSectors[current].hint}
+
+function askSpecialStar(){
+  game.innerHTML=`
+    <div class="kicker rose">ANOMALÍA FINAL DETECTADA</div>
+    <h2>¿Quieres desbloquear la estrella especial?</h2>
+    <p class="story">Las cinco coordenadas principales ya están completas, pero el observatorio captó una última señal escondida entre México y Lima. Para abrirla necesitarás resolver dos acertijos más difíciles.</p>
+    <div class="actions" style="margin-top:24px">
+      <button class="rose" onclick="openSpecialSector(0)">Sí</button>
+      <button class="danger" onclick="rejectSpecial()">No, quitate alv</button>
+    </div>
+  `;
+}
+
+function rejectSpecial(){
+  game.innerHTML=`
+    <div class="kicker rose">TRANSMISIÓN INTERRUMPIDA</div>
+    <h2 style="color:#e5a9c7">ok tontoliano ni mas</h2>
+    <p class="story">Reiniciando el observatorio...</p>
+  `;
+  setTimeout(()=>{
+    solved=0; current=0; specialMode=false; specialSolved=0; advancing=false;
+    drawMap();
+    game.innerHTML=`
+      <div class="kicker">Antes de comenzar</div>
+      <h2>Una anomalía en el cielo</h2>
+      <p class="story">No busques una historia todavía. Sigue las coordenadas, resuelve las señales y presta atención a lo que parece no tener relación. El archivo no siempre dice la verdad completa.</p>
+      <button class="primary" onclick="openSector(0)">INICIAR EXPLORACIÓN</button>
+    `;
+  },2200);
+}
+
+function showLetter(){
+  game.innerHTML=`
+    <div class="kicker rose">ESTRELLA ESPECIAL DESBLOQUEADA · CARTA FINAL</div>
+    <h2>Para ti, entre todas las estrellas</h2>
+    <div class="letter">
+      <p>Ola tontoliano si llegaste hasta aquí supongo que lograste descifrar todas las señales jeje quizá algunas fueron difíciles, otras un poco absurdas y probablemente hubo alguna que te hizo pensar demasiado pero quería que cada una tuviera algo de ti y asi. No sé muy bien por dónde empezar porque hay tantas cosas que quisiera decirte y aun así siento que ninguna palabra termina de explicarlo. Me gusta pensar en todas esas pequeñas cosas que hemos compartido. Desde aquella primera llamada, nuestras partidas, las conversaciones sin sentido, las bromas y hasta esos momentos en los que probablemente terminaba renegando contigo. Son recuerdos que quizá para ti fueron simples momentos, pero que yo guardo con muchísimo cariño.</p>
+      <p>Quiero que sepas que me alegra haberte conocido. Me gusta saber de tus gustos, escucharte hablar de lo que te apasiona y conocer poco a poco esa parte de ti que no todos llegan a ver. Incluso cuando eres insoportable, sarcástico y tienes esa facilidad para hacerme renegar, sigues siendo alguien a quien quiero muchísimo.</p>
+      <p>También quiero que sepas que admiro todo lo que persigues. Espero que nunca dejes de intentarlo, que sigas jugando, aprendiendo, descubriendo cosas y acercándote a todo eso que alguna vez imaginaste. Ojalá algún día puedas mirar atrás y sentirte orgulloso de todo lo que conseguiste. Yo, desde aquí, voy a estar muy feliz de saber que lo lograste.</p>
+      <p>Y si alguna vez las cosas no salen como esperabas, espero que no olvides que un resultado no define todo lo que eres ni todo lo que todavía puedes llegar a ser.</p>
+      <p>No sé qué nos tenga preparado el tiempo, ni cuántas historias nos falten por compartir, pero sí sé que me gustaría seguir encontrando pequeñas formas de coincidir contigo.</p>
+      <p>Gracias por las llamadas, las risas, las tonterías, las conversaciones y por todos esos momentos que terminaron significando más de lo que imaginas.</p>
+      <p>Supongo que por eso construí este pequeño observatorio: porque quería reunir algunas de esas cosas que hacen que seas tú y convertirlas en algo que pudieras descubrir por tu cuenta.</p>
+      <p>Si algo quiero que te lleves de todo esto, es que eres alguien muy especial para mí. Y que, entre tantas estrellas, esta vez quería que encontraras una que llevara un poquito de ti.</p>
+    </div>
+    <div class="actions" style="margin-top:22px">
+      <button onclick="openSector(0)">REVISAR SEÑALES</button>
+    </div>
+  `;
+}
+
+drawMap();
+</script>
+</body>
+</html>
